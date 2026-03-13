@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrendyTech Q&A — Review Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        /* ─── Header ─── */
+        .header {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            padding: 20px 32px;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            font-size: 22px;
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+        .header h1 span { color: #38bdf8; }
+
+        /* ─── Stats Bar ─── */
+        .stats-bar {
+            display: flex;
+            gap: 16px;
+            padding: 16px 32px;
+            background: #1e293b;
+            border-bottom: 1px solid #1e293b;
+        }
+        .stat-card {
+            background: #334155;
+            border-radius: 10px;
+            padding: 14px 22px;
+            min-width: 130px;
+            text-align: center;
+        }
+        .stat-card .num {
+            font-size: 28px;
+            font-weight: 700;
+            color: #38bdf8;
+        }
+        .stat-card .label {
+            font-size: 12px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .stat-card.pending .num { color: #fbbf24; }
+        .stat-card.approved .num { color: #4ade80; }
+        .stat-card.corrected .num { color: #f87171; }
+
+        /* ─── Filter Tabs ─── */
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            padding: 16px 32px;
+        }
+        .filter-btn {
+            padding: 8px 20px;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            background: transparent;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.15s;
+        }
+        .filter-btn:hover { border-color: #38bdf8; color: #38bdf8; }
+        .filter-btn.active {
+            background: #38bdf8;
+            color: #0f172a;
+            border-color: #38bdf8;
+            font-weight: 600;
+        }
+
+        /* ─── Review Cards ─── */
+        .reviews-container {
+            padding: 0 32px 32px;
+        }
+        .review-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 16px;
+            transition: border-color 0.2s;
+        }
+        .review-card:hover { border-color: #475569; }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .review-id {
+            font-size: 13px;
+            color: #64748b;
+        }
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge.pending { background: #422006; color: #fbbf24; }
+        .badge.approved { background: #052e16; color: #4ade80; }
+        .badge.corrected { background: #450a0a; color: #f87171; }
+        .badge.high { background: #052e16; color: #4ade80; }
+        .badge.low { background: #422006; color: #fbbf24; }
+
+        .question-block { margin-bottom: 16px; }
+        .question-block label {
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .question-block .text {
+            font-size: 15px;
+            color: #f1f5f9;
+            line-height: 1.5;
+        }
+
+        .answer-block {
+            background: #0f172a;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            border-left: 3px solid #38bdf8;
+        }
+        .answer-block label {
+            font-size: 11px;
+            color: #38bdf8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .answer-block .text {
+            font-size: 14px;
+            color: #cbd5e1;
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        .sources-block {
+            margin-bottom: 16px;
+        }
+        .sources-block label {
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .source-item {
+            font-size: 13px;
+            color: #94a3b8;
+            padding: 4px 0;
+            border-bottom: 1px solid #1e293b;
+        }
+        .source-item:last-child { border: none; }
+
+        .meta-row {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .meta-tag {
+            font-size: 12px;
+            color: #64748b;
+            background: #0f172a;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+        .meta-tag span { color: #94a3b8; }
+
+        /* ─── Action Buttons ─── */
+        .action-row {
+            display: flex;
+            gap: 12px;
+            align-items: stretch;
+        }
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .btn-approve {
+            background: #166534;
+            color: #4ade80;
+        }
+        .btn-approve:hover { background: #15803d; }
+        .btn-correct {
+            background: #7f1d1d;
+            color: #f87171;
+        }
+        .btn-correct:hover { background: #991b1b; }
+        .btn-cancel {
+            background: #334155;
+            color: #94a3b8;
+        }
+        .btn-cancel:hover { background: #475569; }
+        .btn-submit {
+            background: #1d4ed8;
+            color: #93c5fd;
+        }
+        .btn-submit:hover { background: #2563eb; }
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* ─── Correction Textarea ─── */
+        .correction-box {
+            display: none;
+            margin-top: 12px;
+        }
+        .correction-box textarea {
+            width: 100%;
+            min-height: 120px;
+            background: #0f172a;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            color: #e2e8f0;
+            padding: 12px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            margin-bottom: 10px;
+        }
+        .correction-box textarea:focus {
+            outline: none;
+            border-color: #38bdf8;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #475569;
+        }
+        .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+        .empty-state p { font-size: 16px; }
+
+        .back-link {
+            color: #38bdf8;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>🛡️ <span>TrendyTech</span> — Review Dashboard</h1>
+    <a href="/" class="back-link">← Student View</a>
+</div>
+
+<div class="stats-bar" id="statsBar">
+    <div class="stat-card"><div class="num" id="statTotal">-</div><div class="label">Total</div></div>
+    <div class="stat-card pending"><div class="num" id="statPending">-</div><div class="label">Pending</div></div>
+    <div class="stat-card approved"><div class="num" id="statApproved">-</div><div class="label">Approved</div></div>
+    <div class="stat-card corrected"><div class="num" id="statCorrected">-</div><div class="label">Corrected</div></div>
+    <div class="stat-card" style="border-left:2px solid #475569;padding-left:28px;margin-left:8px;">
+        <div class="num" id="statLikes" style="color:#4ade80;">-</div><div class="label">👍 Likes</div>
+    </div>
+    <div class="stat-card">
+        <div class="num" id="statDislikes" style="color:#f87171;">-</div><div class="label">👎 Dislikes</div>
+    </div>
+    <div class="stat-card">
+        <div class="num" id="statFlagged" style="color:#fbbf24;">-</div><div class="label">⚠ Flagged</div>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <button class="filter-btn active" data-status="pending" onclick="setFilter('pending')">⏳ Pending</button>
+    <button class="filter-btn" data-status="approved" onclick="setFilter('approved')">✅ Approved</button>
+    <button class="filter-btn" data-status="corrected" onclick="setFilter('corrected')">✏️ Corrected</button>
+    <button class="filter-btn" data-status="all" onclick="setFilter('all')">📋 All</button>
+</div>
+
+<div class="reviews-container" id="reviewsContainer">
+    <div class="empty-state">
+        <div class="icon">📭</div>
+        <p>Loading reviews...</p>
+    </div>
+</div>
+
+<script>
+    const API = window.location.origin;
+    let currentFilter = 'pending';
+
+    async function loadStats() {
+        try {
+            const res = await fetch(`${API}/api/stats`);
+            const d = await res.json();
+            document.getElementById('statTotal').textContent = d.total;
+            document.getElementById('statPending').textContent = d.pending;
+            document.getElementById('statApproved').textContent = d.approved;
+            document.getElementById('statCorrected').textContent = d.corrected;
+            // Feedback stats (Layer 6)
+            document.getElementById('statLikes').textContent = d.total_likes ?? '-';
+            document.getElementById('statDislikes').textContent = d.total_dislikes ?? '-';
+            document.getElementById('statFlagged').textContent = d.flagged_points ?? '-';
+        } catch (e) {
+            console.error('Stats failed:', e);
+        }
+    }
+
+    async function loadReviews() {
+        const container = document.getElementById('reviewsContainer');
+        try {
+            const res = await fetch(`${API}/api/reviews?status=${currentFilter}&limit=50`);
+            const data = await res.json();
+            const items = data.reviews || [];
+
+            if (items.length === 0) {
+                container.innerHTML = `<div class="empty-state"><div class="icon">✨</div><p>No ${currentFilter} reviews</p></div>`;
+                return;
+            }
+
+            container.innerHTML = items.map(r => renderCard(r)).join('');
+        } catch (e) {
+            container.innerHTML = `<div class="empty-state"><div class="icon">❌</div><p>Failed to load reviews</p></div>`;
+        }
+    }
+
+    function renderCard(r) {
+        let sources = [];
+        try { sources = JSON.parse(r.sources_json || '[]'); } catch(e) {}
+
+        const sourcesHtml = sources.map((s, i) =>
+`<div class="source-item">#${i+1} (score: ${(s.rerank_score || 0).toFixed(3)}) | Ticket: ${s.ticket_id ? `<a href="https://desk.zoho.in/support/bigdatabysumittrendytech/ShowHomePage.do#Cases/dv/${s.ticket_id}" target="_blank" style="color:#38bdf8;text-decoration:none;">#${s.ticket_id}</a>` : '-'} — ${escapeHtml(s.question_text || '')}</div>`
+        ).join('');
+
+        const isPending = r.status === 'pending';
+        const displayAnswer = r.final_answer || r.generated_answer || '';
+
+        return `
+        <div class="review-card" id="card-${r.id}">
+            <div class="review-header">
+                <span class="review-id">#${r.id} — ${formatDate(r.created_at)}</span>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <span class="badge ${r.confidence_flag === 'HIGH' ? 'high' : 'low'}">${r.confidence_flag} (${(r.confidence_score || 0).toFixed(3)})</span>
+                    <span class="badge ${r.status}">${r.status}</span>
+                </div>
+            </div>
+
+            <div class="meta-row">
+                <div class="meta-tag">Subject: <span>${escapeHtml(r.subject || '-')}</span></div>
+                <div class="meta-tag">Topic: <span>${escapeHtml(r.topic || '-')}</span></div>
+            </div>
+
+            <div class="question-block">
+                <label>Student's Question</label>
+                <div class="text">${escapeHtml(r.original_question || '')}</div>
+            </div>
+
+            <div class="question-block">
+                <label>Reformulated</label>
+                <div class="text">${escapeHtml(r.reformulated_question || '')}</div>
+            </div>
+
+            <div class="answer-block">
+                <label>${r.status === 'corrected' ? 'Corrected Answer' : 'Generated Answer'}</label>
+                <div class="text">${escapeHtml(displayAnswer)}</div>
+            </div>
+
+            ${sourcesHtml ? `
+            <div class="sources-block">
+                <label>Retrieved Sources</label>
+                ${sourcesHtml}
+            </div>` : ''}
+
+            ${isPending ? `
+            <div class="action-row">
+                <button class="btn btn-approve" onclick="approveReview(${r.id})">👍 Approve</button>
+                <button class="btn btn-correct" onclick="showCorrection(${r.id})">👎 Correct</button>
+            </div>
+            <div class="correction-box" id="correction-${r.id}">
+                <textarea id="corrText-${r.id}" placeholder="Type the corrected answer here...">${escapeHtml(r.generated_answer || '')}</textarea>
+                <div style="display:flex;gap:8px;">
+                    <button class="btn btn-submit" onclick="submitCorrection(${r.id})">Submit Correction</button>
+                    <button class="btn btn-cancel" onclick="hideCorrection(${r.id})">Cancel</button>
+                </div>
+            </div>` : ''}
+        </div>`;
+    }
+
+    function setFilter(status) {
+        currentFilter = status;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.status === status);
+        });
+        loadReviews();
+    }
+
+    async function approveReview(id) {
+        const btn = event.target;
+        btn.disabled = true;
+        btn.textContent = '...';
+        try {
+            await fetch(`${API}/api/reviews/${id}/approve`, { method: 'POST' });
+            loadReviews();
+            loadStats();
+        } catch (e) {
+            alert('Failed to approve');
+            btn.disabled = false;
+            btn.textContent = '👍 Approve';
+        }
+    }
+
+    function showCorrection(id) {
+        document.getElementById(`correction-${id}`).style.display = 'block';
+    }
+    function hideCorrection(id) {
+        document.getElementById(`correction-${id}`).style.display = 'none';
+    }
+
+    async function submitCorrection(id) {
+        const text = document.getElementById(`corrText-${id}`).value.trim();
+        if (!text) { alert('Please enter a corrected answer'); return; }
+        try {
+            await fetch(`${API}/api/reviews/${id}/correct`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ corrected_answer: text }),
+            });
+            loadReviews();
+            loadStats();
+        } catch (e) {
+            alert('Failed to submit correction');
+        }
+    }
+
+    function escapeHtml(text) {
+        const d = document.createElement('div');
+        d.textContent = text;
+        return d.innerHTML;
+    }
+
+    function formatDate(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        return d.toLocaleString();
+    }
+
+    // Initial load
+    loadStats();
+    loadReviews();
+    setInterval(loadStats, 15000);
+    setInterval(loadReviews, 15000);
+</script>
+</body>
+</html>

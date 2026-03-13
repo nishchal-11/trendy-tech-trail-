@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrendyTech — Ask a Question</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ─── Header ─── */
+        .header {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            padding: 20px 32px;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            font-size: 22px;
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+        .header h1 span { color: #38bdf8; }
+        .header .subtitle {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 2px;
+        }
+        .dash-link {
+            color: #64748b;
+            text-decoration: none;
+            font-size: 13px;
+        }
+        .dash-link:hover { color: #38bdf8; }
+
+        /* ─── Main Container ─── */
+        .main {
+            flex: 1;
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 32px 20px;
+        }
+
+        /* ─── Input Section ─── */
+        .input-section {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+        .input-section h2 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #f1f5f9;
+        }
+
+        .question-input {
+            width: 100%;
+            min-height: 100px;
+            background: #0f172a;
+            border: 1px solid #475569;
+            border-radius: 10px;
+            color: #e2e8f0;
+            padding: 14px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: vertical;
+            margin-bottom: 16px;
+        }
+        .question-input:focus {
+            outline: none;
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.15);
+        }
+        .question-input::placeholder { color: #475569; }
+
+        /* ─── Image Upload ─── */
+        .upload-area {
+            border: 2px dashed #334155;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 16px;
+            position: relative;
+        }
+        .upload-area:hover { border-color: #38bdf8; background: rgba(56, 189, 248, 0.03); }
+        .upload-area.has-files { border-color: #4ade80; background: rgba(74, 222, 128, 0.03); }
+        .upload-area .icon { font-size: 28px; margin-bottom: 8px; }
+        .upload-area p { color: #64748b; font-size: 14px; }
+        .upload-area small { color: #475569; font-size: 12px; }
+        .upload-area input {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .file-tag {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #334155;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #94a3b8;
+        }
+        .file-tag .remove {
+            cursor: pointer;
+            color: #f87171;
+            font-weight: bold;
+            margin-left: 4px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #2563eb, #38bdf8);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .submit-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(56, 189, 248, 0.25); }
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* ─── Loading ─── */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        .loading .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #334155;
+            border-top: 3px solid #38bdf8;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading p { color: #64748b; font-size: 14px; }
+
+        /* ─── Answer Section ─── */
+        .answer-section {
+            display: none;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 28px;
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+        .answer-section h2 {
+            font-size: 18px;
+            color: #f1f5f9;
+            margin-bottom: 8px;
+        }
+
+        .answer-meta {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .tag {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .tag.subject { background: #1e3a5f; color: #7dd3fc; }
+        .tag.topic { background: #1a2e05; color: #bef264; }
+        .tag.high { background: #052e16; color: #4ade80; }
+        .tag.low { background: #422006; color: #fbbf24; }
+
+        .reformulated {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 16px;
+            font-style: italic;
+        }
+
+        .answer-body {
+            background: #0f172a;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 3px solid #38bdf8;
+            margin-bottom: 20px;
+        }
+        .answer-body .text {
+            font-size: 15px;
+            color: #cbd5e1;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+
+        .sources-list {
+            margin-bottom: 20px;
+        }
+        .sources-list h3 {
+            font-size: 13px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        .source-item {
+            font-size: 13px;
+            color: #94a3b8;
+            padding: 6px 0;
+            border-bottom: 1px solid #1e293b;
+        }
+        .source-item:last-child { border: none; }
+
+        .new-question-btn {
+            width: 100%;
+            padding: 12px;
+            background: #334155;
+            color: #94a3b8;
+            border: 1px solid #475569;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .new-question-btn:hover { background: #475569; color: #e2e8f0; }
+
+        /* ─── LLM Search Button (shown when not in KB) ─── */
+        .not-in-kb-notice {
+            background: #1c1917;
+            border: 1px solid #78350f;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .not-in-kb-notice .icon { font-size: 28px; margin-bottom: 8px; }
+        .not-in-kb-notice p {
+            color: #fbbf24;
+            font-size: 14px;
+            margin-bottom: 14px;
+        }
+        .llm-search-btn {
+            padding: 12px 28px;
+            background: linear-gradient(135deg, #7c3aed, #a78bfa);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .llm-search-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(124, 58, 237, 0.3); }
+        .llm-search-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .tag.kb-high { background: #052e16; color: #4ade80; }
+        .tag.kb-medium { background: #422006; color: #fbbf24; }
+        .tag.not-kb { background: #450a0a; color: #fca5a5; }
+        .tag.llm-mode { background: #7c3aed22; color: #a78bfa; }
+
+        /* ─── History ─── */
+        .history-section {
+            margin-top: 24px;
+        }
+        .history-section h3 {
+            font-size: 14px;
+            color: #475569;
+            margin-bottom: 12px;
+        }
+        .history-item {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: border-color 0.15s;
+        }
+        .history-item:hover { border-color: #475569; }
+        .history-item .q {
+            font-size: 14px;
+            color: #e2e8f0;
+            margin-bottom: 4px;
+        }
+        .history-item .preview {
+            font-size: 12px;
+            color: #64748b;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div>
+        <h1>🎓 <span>TrendyTech</span> — Student Q&A</h1>
+        <div class="subtitle">Ask anything about your coursework — type or upload a screenshot</div>
+    </div>
+    <a href="/dashboard" class="dash-link">🛡️ Dashboard</a>
+</div>
+
+<div class="main">
+    <!-- ─── Input ─── -->
+    <div class="input-section" id="inputSection">
+        <h2>What's your question?</h2>
+        <textarea class="question-input" id="questionInput" placeholder="Type your question here... (e.g. 'How to setup PySpark on Windows?')" rows="3"></textarea>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="icon">📸</div>
+            <p>Drop screenshots here or click to upload</p>
+            <small>Supports PNG, JPG, JPEG — we'll extract text with OCR</small>
+            <input type="file" id="fileInput" multiple accept="image/*">
+        </div>
+
+        <div class="file-list" id="fileList"></div>
+
+        <button class="submit-btn" id="submitBtn" onclick="submitQuestion()">
+            🚀 Get Answer
+        </button>
+    </div>
+
+    <!-- ─── Loading ─── -->
+    <div class="loading" id="loadingSection">
+        <div class="spinner"></div>
+        <p>Searching knowledge base & generating answer...</p>
+    </div>
+
+    <!-- ─── Answer ─── -->
+    <div class="answer-section" id="answerSection">
+        <h2>💡 Answer</h2>
+        <div class="answer-meta" id="answerMeta"></div>
+        <div class="reformulated" id="reformulatedQ"></div>
+        <!-- Not in KB notice + LLM button -->
+        <div class="not-in-kb-notice" id="notInKbNotice" style="display:none;">
+            <div class="icon">🔍</div>
+            <p>This question was not found in our knowledge base.</p>
+            <button class="llm-search-btn" id="llmSearchBtn" onclick="searchWithLlm()">🤖 Search with LLM</button>
+        </div>
+        <div class="answer-body">
+            <div class="text" id="answerText"></div>
+        </div>
+        <div class="sources-list" id="sourcesList"></div>
+        <button class="new-question-btn" onclick="resetForm()">Ask another question</button>
+    </div>
+
+    <!-- ─── History ─── -->
+    <div class="history-section" id="historySection" style="display:none;">
+        <h3>📜 Recent Questions</h3>
+        <div id="historyList"></div>
+    </div>
+</div>
+
+<script>
+    const API = window.location.origin;
+    let selectedFiles = [];
+    let history = [];
+    let lastReformulatedQ = '';
+
+    // ─── File Upload Handling ─────────────────────────────────────────────
+    const fileInput = document.getElementById('fileInput');
+    const uploadArea = document.getElementById('uploadArea');
+
+    fileInput.addEventListener('change', (e) => {
+        const newFiles = Array.from(e.target.files);
+        selectedFiles = [...selectedFiles, ...newFiles];
+        renderFileList();
+    });
+
+    function renderFileList() {
+        const list = document.getElementById('fileList');
+        uploadArea.classList.toggle('has-files', selectedFiles.length > 0);
+        list.innerHTML = selectedFiles.map((f, i) =>
+            `<div class="file-tag">📎 ${escapeHtml(f.name)} <span class="remove" onclick="removeFile(${i})">✕</span></div>`
+        ).join('');
+    }
+
+    function removeFile(index) {
+        selectedFiles.splice(index, 1);
+        renderFileList();
+    }
+
+    // ─── Submit Question ──────────────────────────────────────────────────
+    async function submitQuestion() {
+        const question = document.getElementById('questionInput').value.trim();
+        if (!question && selectedFiles.length === 0) {
+            alert('Please type a question or upload an image.');
+            return;
+        }
+
+        // Show loading
+        document.getElementById('inputSection').style.display = 'none';
+        document.getElementById('loadingSection').style.display = 'block';
+        document.getElementById('answerSection').style.display = 'none';
+        document.getElementById('submitBtn').disabled = true;
+
+        try {
+            const formData = new FormData();
+            if (question) formData.append('question', question);
+            selectedFiles.forEach(f => formData.append('images', f));
+
+            const res = await fetch(`${API}/ask`, {
+                method: 'POST',
+                body: formData,
+            });
+            const data = await res.json();
+
+            if (!data.success) {
+                alert(data.error || 'Something went wrong.');
+                resetForm();
+                return;
+            }
+
+            showAnswer(data, question);
+            addToHistory(question, data);
+        } catch (e) {
+            alert('Failed to connect. Is the server running?');
+            resetForm();
+        }
+    }
+
+    // ─── Display Answer ───────────────────────────────────────────────────
+    function formatAnswer(text) {
+        if (!text) return '';
+        // Convert markdown-style formatting to HTML
+        let html = escapeHtml(text);
+        // Bold: **text**
+        html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        // Numbered steps: lines starting with 1. 2. etc.
+        html = html.replace(/^(\d+)\.\s+(.*)$/gm, '<div style="margin:6px 0 6px 8px"><strong>$1.</strong> $2</div>');
+        // Bullet points: lines starting with - or •
+        html = html.replace(/^[-•]\s+(.*)$/gm, '<div style="margin:4px 0 4px 16px">• $1</div>');
+        // Line breaks
+        html = html.replace(/\n/g, '<br>');
+        return html;
+    }
+
+    function showAnswer(data, originalQ) {
+        document.getElementById('loadingSection').style.display = 'none';
+        document.getElementById('answerSection').style.display = 'block';
+
+        const notInKb = data.not_in_kb === true;
+        lastReformulatedQ = data.reformulated_question || originalQ || '';
+
+        // Meta tags
+        const meta = document.getElementById('answerMeta');
+        let tags = '';
+        if (data.subject) tags += `<span class="tag subject">${escapeHtml(data.subject)}</span>`;
+        if (data.topic) tags += `<span class="tag topic">${escapeHtml(data.topic)}</span>`;
+        const cf = data.confidence_flag || 'LOW';
+        tags += `<span class="tag ${cf.toLowerCase()}">${cf} confidence (${data.confidence_score})</span>`;
+        if (data.auto_approved) tags += `<span class="tag high">✅ Auto-approved</span>`;
+
+        // Mode tag
+        const mode = data.mode || '';
+        if (mode === 'kb_high') {
+            tags += `<span class="tag kb-high">📚 KB Match</span>`;
+        } else if (mode === 'kb_medium') {
+            tags += `<span class="tag kb-medium">📚 KB Partial</span>`;
+        } else if (mode === 'not_in_kb' || notInKb) {
+            tags += `<span class="tag not-kb">❌ Not in KB</span>`;
+        } else if (mode === 'llm_only') {
+            tags += `<span class="tag llm-mode">🤖 LLM Answer</span>`;
+        } else if (mode === 'human_corrected') {
+            tags += `<span class="tag high">✅ Verified</span>`;
+        }
+        meta.innerHTML = tags;
+
+        // Reformulated question
+        const reformQ = document.getElementById('reformulatedQ');
+        if (data.reformulated_question && data.reformulated_question !== originalQ) {
+            reformQ.textContent = `Understood as: "${data.reformulated_question}"`;
+            reformQ.style.display = 'block';
+        } else {
+            reformQ.style.display = 'none';
+        }
+
+        // Not in KB: show notice + LLM button, hide answer body
+        const noticeEl = document.getElementById('notInKbNotice');
+        const answerText = document.getElementById('answerText');
+        if (notInKb) {
+            noticeEl.style.display = 'block';
+            answerText.innerHTML = '';
+            document.getElementById('llmSearchBtn').disabled = false;
+            document.getElementById('llmSearchBtn').textContent = '🤖 Search with LLM';
+        } else {
+            noticeEl.style.display = 'none';
+            answerText.innerHTML = formatAnswer(data.answer || 'No answer generated.');
+        }
+
+        // Sources
+        const sourcesList = document.getElementById('sourcesList');
+        if (data.sources && data.sources.length > 0 && !notInKb) {
+            let html = '<h3>Retrieved Sources</h3>';
+            data.sources.forEach((s, i) => {
+                const ticketLink = s.ticket_id ? `<a href="https://desk.zoho.in/support/bigdatabysumittrendytech/ShowHomePage.do#Cases/dv/${s.ticket_id}" target="_blank" style="color:#38bdf8;text-decoration:none;" title="Open in Zoho Desk">#${s.ticket_id}</a>` : '-';
+                html += `<div class="source-item">#${i+1} (score: ${s.score}) | Ticket: ${ticketLink} — ${escapeHtml(s.question || '')}</div>`;
+            });
+            sourcesList.innerHTML = html;
+            sourcesList.style.display = 'block';
+        } else {
+            sourcesList.style.display = 'none';
+        }
+    }
+
+    // ─── LLM Search (when not in KB) ──────────────────────────────────────
+    async function searchWithLlm() {
+        const btn = document.getElementById('llmSearchBtn');
+        btn.disabled = true;
+        btn.textContent = '⏳ Searching...';
+
+        try {
+            const formData = new FormData();
+            formData.append('question', lastReformulatedQ);
+            const res = await fetch(`${API}/ask-llm`, { method: 'POST', body: formData });
+            const data = await res.json();
+
+            if (!data.success) {
+                btn.textContent = '❌ Failed — try again';
+                btn.disabled = false;
+                return;
+            }
+
+            // Hide the notice, show the LLM answer
+            document.getElementById('notInKbNotice').style.display = 'none';
+            document.getElementById('answerText').innerHTML = formatAnswer(data.answer);
+
+            // Update mode tag
+            const meta = document.getElementById('answerMeta');
+            // Remove the not-in-kb tag and add llm-mode tag
+            meta.querySelectorAll('.not-kb').forEach(el => el.remove());
+            meta.innerHTML += `<span class="tag llm-mode">🤖 LLM Answer</span>`;
+        } catch (e) {
+            btn.textContent = '❌ Connection failed';
+            btn.disabled = false;
+        }
+    }
+
+    // ─── History ──────────────────────────────────────────────────────────
+    function addToHistory(question, data) {
+        history.unshift({
+            question: question || '(image-only)',
+            answer: (data.answer || '').substring(0, 100) + '...',
+            full: data,
+        });
+        if (history.length > 10) history.pop();
+        renderHistory();
+    }
+
+    function renderHistory() {
+        const section = document.getElementById('historySection');
+        const list = document.getElementById('historyList');
+        if (history.length === 0) { section.style.display = 'none'; return; }
+        section.style.display = 'block';
+        list.innerHTML = history.map((h, i) =>
+            `<div class="history-item" onclick="showHistoryItem(${i})">
+                <div class="q">${escapeHtml(h.question)}</div>
+                <div class="preview">${escapeHtml(h.answer)}</div>
+            </div>`
+        ).join('');
+    }
+
+    function showHistoryItem(i) {
+        showAnswer(history[i].full, history[i].question);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ─── Reset ────────────────────────────────────────────────────────────
+    function resetForm() {
+        document.getElementById('inputSection').style.display = 'block';
+        document.getElementById('loadingSection').style.display = 'none';
+        document.getElementById('answerSection').style.display = 'none';
+        document.getElementById('notInKbNotice').style.display = 'none';
+        document.getElementById('submitBtn').disabled = false;
+        document.getElementById('questionInput').value = '';
+        lastReformulatedQ = '';
+        selectedFiles = [];
+        renderFileList();
+        fileInput.value = '';
+    }
+
+    // ─── Submit on Ctrl+Enter ─────────────────────────────────────────────
+    document.getElementById('questionInput').addEventListener('keydown', (e) => {
+        if (e.ctrlKey && e.key === 'Enter') submitQuestion();
+    });
+
+    function escapeHtml(text) {
+        const d = document.createElement('div');
+        d.textContent = text;
+        return d.innerHTML;
+    }
+</script>
+</body>
+</html>

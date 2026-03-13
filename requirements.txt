@@ -1,0 +1,10 @@
+qdrant-client
+sentence-transformers
+requests
+pillow
+python-dotenv
+google-generativeai
+huggingface-hub
+groq
+aiohttp
+asyncio
